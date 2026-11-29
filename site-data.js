@@ -5,7 +5,8 @@ window.PORTFOLIO_DATA = {
     "email": "mwaleedbendary@gmail.com",
     "phone": "+20 102 276 1049",
     "whatsapp": "https://wa.me/201022761049",
-    "location": "Obour City, Egypt"
+    "location": "Obour City, Egypt",
+    "fitV2": 1
   },
   "contacts": [
     {
