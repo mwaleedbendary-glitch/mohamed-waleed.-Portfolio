@@ -79,7 +79,7 @@ window.PORTFOLIO_DATA = {
       "brandPage": true,
       "links": [],
       "tags": [],
-      "outcome": "Website link",
+      "outcome": "Website link ↗",
       "mediaMode": "cards"
     },
     {
