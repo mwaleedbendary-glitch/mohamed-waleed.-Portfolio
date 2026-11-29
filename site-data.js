@@ -80,7 +80,7 @@ window.PORTFOLIO_DATA = {
       "links": [],
       "tags": [],
       "outcome": "Website link",
-      "mediaMode": "grid"
+      "mediaMode": "cards"
     },
     {
       "id": "alrkeba",
