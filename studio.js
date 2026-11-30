@@ -4,6 +4,16 @@
    "Save HTML" downloads a clean index.html (no editor inside). */
 (() => {
   if (!/[?&]edit\b|#edit/.test(location.search + location.hash)) return; /* never run for normal visitors */
+  /* ---- editor password gate: only people who know the password can open the editor ---- */
+  { const H = (window.PORTFOLIO_DATA && window.PORTFOLIO_DATA.settings && window.PORTFOLIO_DATA.settings.editorHash) || ''; let ok = false; try { ok = sessionStorage.getItem('studio-ok') === H; } catch (e) { }
+    if (H && !ok) {
+      const sha = async t => [...new Uint8Array(await crypto.subtle.digest('SHA-256', new TextEncoder().encode('mw-studio:' + t)))].map(b => b.toString(16).padStart(2, '0')).join('');
+      const go = () => { const o = document.createElement('div'); o.setAttribute('data-studio', ''); o.style.cssText = 'position:fixed;inset:0;z-index:2147483647;background:#08090c;display:grid;place-items:center;font:15px Manrope,sans-serif;color:#f5f5f2';
+        o.innerHTML = '<form style="width:min(340px,90vw);display:grid;gap:12px;text-align:center"><div style="font-size:20px;font-weight:700">🔒 Editor</div><input type="password" autocomplete="current-password" placeholder="Password" style="padding:12px;border-radius:10px;border:1px solid #2a2e38;background:#111318;color:#f5f5f2;font-size:16px"><button style="padding:12px;border-radius:10px;border:0;background:#c8ff54;color:#10130b;font-weight:700;font-size:15px;cursor:pointer">Open editor</button><small style="color:#f66;min-height:16px"></small><a href="' + location.pathname + '" style="color:#a4a8b2;font-size:13px">← Back to the website</a></form>';
+        document.body.appendChild(o); const f = o.querySelector('form'), i = o.querySelector('input'), m = o.querySelector('small'); i.focus();
+        f.onsubmit = async e => { e.preventDefault(); if (await sha(i.value) === H) { try { sessionStorage.setItem('studio-ok', H); } catch (x) { } location.reload(); } else { m.textContent = 'Wrong password'; i.value = ''; } }; };
+      document.body ? go() : document.addEventListener('DOMContentLoaded', go); window.__studioLoaded = true; return;
+    } }
   if (window.__studioLoaded) return; window.__studioLoaded = true;
   const go = () => { try { init(); } catch (e) { console.error(e); alert('Studio failed to start: ' + e.message); } };
   document.readyState === 'loading' ? document.addEventListener('DOMContentLoaded', go) : go();
@@ -93,12 +103,12 @@ html.studio-on .mq-track{animation-play-state:paused}
     /* ---------------- UI skeleton ---------------- */
     const rootEl = document.createElement('div'); rootEl.id = 'studio-root'; rootEl.setAttribute('data-studio', '');
     rootEl.innerHTML = `
-<div id="sBar"><span class="logo">MW<i>.</i> Studio <small style="opacity:.6;font-size:10px">v16</small></span>
+<div id="sBar"><span class="logo">MW<i>.</i> Studio <small style="opacity:.6;font-size:10px">v17</small></span>
 <button id="sUndo" title="Undo (Ctrl+Z)">↶ Undo</button><button id="sRedo" title="Redo (Ctrl+Y)">↷ Redo</button><span class="vr"></span>
 <button id="sAdd">＋ Add</button><button id="sLay">☰ Layers</button><span class="vr"></span>
 <button id="sPrev">👁 Preview</button><button id="sProj">📁 Projects</button><button id="sPage">⚙ Page</button><span class="vr"></span><button id="dvD" class="on" title="Desktop">🖥</button><button id="dvT" title="Tablet (768px)">📟</button><button id="dvM" title="Mobile (390px)">📱</button>
 <span class="sp"></span><span id="sStatus">Click anything to edit it</span>
-<button id="sInsp_t" title="Show / hide inspector">▣</button><button id="sView" title="Open the real website (without edit mode) in a new tab">🌐 View site</button><button id="sPub" class="primary" title="Publish straight to GitHub">🚀 Publish</button><button id="sSave">⬇ Save HTML</button><button id="sExit" class="danger">Exit</button></div>
+<button id="sInsp_t" title="Show / hide inspector">▣</button><button id="sPw" title="Set or change the editor password">🔒 Password</button><button id="sView" title="Open the real website (without edit mode) in a new tab">🌐 View site</button><button id="sPub" class="primary" title="Publish straight to GitHub">🚀 Publish</button><button id="sSave">⬇ Save HTML</button><button id="sExit" class="danger">Exit</button></div>
 <div id="sLeft" class="sp-panel"><div class="tabs"><button data-tab="add" class="on">Add</button><button data-tab="layers">Layers</button></div><div id="sAddPane" class="pg"></div><div id="sLayPane" class="pg" style="display:none"></div></div>
 <div id="sRight" class="sp-panel"><div id="sInsp"></div></div>
 <div id="sHover"></div><div id="sSel"></div>
@@ -790,6 +800,14 @@ html.studio-on .mq-track{animation-play-state:paused}
     q('#sUndo').onclick = undo; q('#sRedo').onclick = redo;
     q('#sProj').onclick = () => window.__projOpen ? window.__projOpen(false) : toast('Projects manager not loaded (projects.js)');
     setTimeout(() => toast('EDIT MODE — your address bar contains “' + (location.search + location.hash) + '”. The real site opens WITHOUT this. Press 🌐 View site.', 9000), 1200);
+    q('#sPw').onclick = async () => {
+      const cur = (window.__projGetSetting && window.__projGetSetting('editorHash')) || '';
+      const pw = prompt(cur ? 'New editor password (leave empty to REMOVE the password):' : 'Choose an editor password (6+ characters). Only people who know it can open the editor:'); if (pw === null) return;
+      if (pw && pw.length < 6) { toast('Password must be at least 6 characters', 4000); return; }
+      const h = pw ? [...new Uint8Array(await crypto.subtle.digest('SHA-256', new TextEncoder().encode('mw-studio:' + pw)))].map(b => b.toString(16).padStart(2, '0')).join('') : '';
+      window.__projSetSetting && window.__projSetSetting('editorHash', h); try { sessionStorage.setItem('studio-ok', h); } catch (e) { }
+      toast(pw ? 'Password set ✓ — press 🚀 Publish to activate it on the live site' : 'Password removed — press Publish', 7000);
+    };
     q('#sView').onclick = () => window.open(location.origin + location.pathname, '_blank');
     q('#sExit').onclick = () => { if (dirty && !confirm('You have unsaved changes. Exit anyway?')) return; dirty = false; location.href = location.pathname; };
 

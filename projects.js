@@ -250,6 +250,7 @@ ${fld(p, 'description', 'Work delivered', 1)}${fld(p, 'outcome', 'Outcome (optio
   window.__projSet = (i, o) => { const q = data.projects[i]; if (!q) return; Object.assign(q, o); commit(true); };
   window.__projDataJs = () => 'window.PORTFOLIO_DATA = ' + JSON.stringify(data, null, 2) + ';\n';
   window.__projDirty = () => { try { return !!localStorage.getItem('portfolio-plus-data'); } catch (e) { return false; } };
+  window.__projGetSetting = k => data.settings[k]; window.__projSetSetting = (k, v) => { if (v) data.settings[k] = v; else delete data.settings[k]; saveDraft(); };
   const isFrozen = () => false;
   function unfreezeWork() { const w = $('#work'); if (w) w.removeAttribute('data-frozen'); renderWork(true); const b = $('#pmFrozen', mgr); if (b) b.style.display = 'none'; saveDraft(); }
   $('#pmUnfreeze', mgr).onclick = () => { if (confirm('Rebuild the Work section from the projects list? Manual changes you made to it in Studio will be replaced.')) { unfreezeWork(); $('#pmStatus').textContent = 'Work section is synced with this manager again.'; } };
