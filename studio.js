@@ -152,7 +152,7 @@ html.studio-on .mq-track{animation-play-state:paused}
       clearTimeout(ct); captureDevice(); const s = snap(); if (s === hist[hist.length - 1]) return;
       hist.push(s); if (hist.length > 80) hist.shift(); redoStack.length = 0; dirty = true; histUi();
       try { if (!pendingDraft) { const raw = snapRaw(); if (raw.length < 4e6) localStorage.setItem('studio-draft-v6', raw); } } catch (e) { }
-      clearTimeout(layT); layT = setTimeout(renderLayers, 150);
+      window.__autoPage && window.__autoPage(); clearTimeout(layT); layT = setTimeout(renderLayers, 150);
       const w = $('#work'); status(w && w.dataset.frozen ? 'Unsaved changes · Work section is manual (frozen)' : 'Unsaved changes');
     }
     const commitSoon = () => { clearTimeout(ct); ct = setTimeout(commit, 350); };
@@ -888,6 +888,26 @@ html.studio-on .mq-track{animation-play-state:paused}
     }
     q('#sPub').onclick = () => { if (!guardPending()) return; const c = ghGet(); (c.owner && c.repo && c.token) ? publish(c) : ghSettings(publish); };
     q('#sPub').oncontextmenu = e => { e.preventDefault(); ghSettings(publish); };
+
+    /* ---- auto-save: pushes changes to GitHub a few seconds after you stop editing ---- */
+    { let tm = null, busy = false, pg = false, dt = false; const KEY = 'studio-auto';
+      const on = () => { try { return localStorage.getItem(KEY) !== '0'; } catch (e) { return true; } };
+      const btn = document.createElement('button'); btn.id = 'sAuto'; q('#sPub').insertAdjacentElement('beforebegin', btn);
+      const paint = () => { btn.textContent = on() ? '⚡ Auto-save: ON' : '⚡ Auto-save: OFF'; btn.title = 'When ON, every change is sent to your site a few seconds after you stop editing. Needs the one-time GitHub connection (🚀 Publish).'; };
+      const sched = () => { clearTimeout(tm); if (on()) tm = setTimeout(run, 5000); };
+      async function run() {
+        if (busy || !on() || pendingDraft) return; const c = ghGet(); if (!(c.owner && c.repo && c.token)) { if (pg || dt) status('Unsaved — connect GitHub once with 🚀 Publish to enable auto-save'); return; }
+        if (!pg && !dt) return; busy = true; const wp = pg, wd = dt; pg = dt = false;
+        try { status('Auto-saving…'); flush(); if (wp) await ghPut(c, 'index.html', cleanDoc()); if (wd && window.__projDataJs) await ghPut(c, 'site-data.js', window.__projDataJs()); dirty = false; const d = new Date(); status('Auto-saved ✓ ' + d.getHours() + ':' + String(d.getMinutes()).padStart(2, '0') + ' — live in 1–2 min'); }
+        catch (e) { pg = pg || wp; dt = dt || wd; console.error('auto-save', e); status('Auto-save failed — ' + e.message); toast('Auto-save failed: ' + e.message + '. Your work is still saved in this browser. Try 🚀 Publish.', 9000); }
+        busy = false; if ((pg || dt) && !document.hidden) sched();
+      }
+      btn.onclick = () => { try { localStorage.setItem(KEY, on() ? '0' : '1'); } catch (e) { } paint(); toast(on() ? 'Auto-save ON — changes go to the site automatically' : 'Auto-save OFF — use 🚀 Publish', 4000); };
+      paint(); window.__autoPage = () => { pg = true; sched(); }; window.__projChanged = () => { dt = true; sched(); };
+      const orig = publish; /* manual publish clears pending flags */
+      addEventListener('beforeunload', () => { if (on() && (pg || dt)) { try { run(); } catch (e) { } } });
+    }
+
     q('#sSave').onclick = () => {
       if (!guardPending()) return;
       stopEdit(); flush(); const out = cleanDoc(), a = document.createElement('a');

@@ -78,9 +78,14 @@ window.PORTFOLIO_DATA = {
       ],
       "video": "",
       "brandPage": true,
-      "links": [],
+      "links": [
+        {
+          "label": "Visit Mojo website",
+          "href": "https://mojo-eg.myeasyorders.com/"
+        }
+      ],
       "tags": [],
-      "outcome": "Website link ↗",
+      "outcome": "",
       "mediaMode": "cards"
     },
     {
