@@ -6,7 +6,8 @@ window.PORTFOLIO_DATA = {
     "phone": "+20 102 276 1049",
     "whatsapp": "https://wa.me/201022761049",
     "location": "Obour City, Egypt",
-    "fitV2": 1
+    "fitV2": 1,
+    "editorHash": "7af03c70a8419577975cba9957508b7bdb02ea4f46256d844eeb043aa05a252e"
   },
   "contacts": [
     {
@@ -34,8 +35,8 @@ window.PORTFOLIO_DATA = {
     {
       "id": "fashion",
       "brand": "",
-      "title": "Fashion brand website purchases",
-      "category": "paid acquisition",
+      "title": "",
+      "category": "Fashion brand website purchases",
       "summary": "Conversion campaigns with a website purchases objective.",
       "role": "Media Buyer + EasyOrders setup",
       "description": "Campaign setup, audience targeting, performance analysis and optimization.",
@@ -61,15 +62,13 @@ window.PORTFOLIO_DATA = {
       "links": [],
       "tags": [],
       "mediaFit": "contain",
-      "mediaMode": "cards",
-      "cardStyle": "glass",
-      "tileRatio": "4/5"
+      "mediaMode": "grid"
     },
     {
       "id": "mojo",
       "brand": "Mojo",
-      "title": "Mojo, clothing brand website",
-      "category": "conversion foundation",
+      "title": "",
+      "category": "Mojo, clothing brand website",
       "summary": "Built the online store for a clothing brand.",
       "role": "E-commerce setup",
       "description": "Store design and product pages, categories and checkout flow, ready for ads and conversion tracking.",
@@ -82,16 +81,13 @@ window.PORTFOLIO_DATA = {
       "links": [],
       "tags": [],
       "outcome": "Website link ↗",
-      "mediaMode": "cards",
-      "cardStyle": "glass",
-      "tileRatio": "4/5",
-      "mediaFit": "contain"
+      "mediaMode": "cards"
     },
     {
       "id": "alrkeba",
       "brand": "Alrkeba Trading Co.",
-      "title": "Alrkeba Trading Co.",
-      "category": "organic + brand system",
+      "title": "",
+      "category": "Alrkeba Trading Co.",
       "summary": "Social media marketing for a trading company targeting Egyptian and Gulf markets.",
       "role": "Social Media Specialist",
       "description": "- Managed social media content across Facebook, Instagram, TikTok, and LinkedIn, targeting Arab markets.\n- Promoted alaoal.com, the company’s import and export platform, through content marketing and SEO.\n- Collaborated with developers to improve platform user experience and supported digital advertising efforts.",
@@ -105,17 +101,13 @@ window.PORTFOLIO_DATA = {
       "brandPage": true,
       "links": [],
       "tags": [],
-      "outcome": "",
-      "mediaMode": "cards",
-      "cardStyle": "glass",
-      "tileRatio": "4/5",
-      "mediaFit": "contain"
+      "outcome": ""
     },
     {
       "id": "sonata",
       "brand": "Sonata EG",
-      "title": "Sonata EG, startup fashion brand",
-      "category": "launch preparation",
+      "title": "",
+      "category": "Sonata EG, startup fashion brand",
       "summary": "Contributed to the launch preparation.",
       "role": "Media buying + e-commerce setup",
       "description": "Market research, competitor analysis, content planning, ad creatives and Meta Ads campaign testing.",
@@ -130,11 +122,7 @@ window.PORTFOLIO_DATA = {
       ],
       "brandPage": true,
       "links": [],
-      "tags": [],
-      "mediaMode": "cards",
-      "cardStyle": "glass",
-      "tileRatio": "4/5",
-      "mediaFit": "contain"
+      "tags": []
     }
   ]
 };
