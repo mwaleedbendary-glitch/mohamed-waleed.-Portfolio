@@ -34,8 +34,8 @@ window.PORTFOLIO_DATA = {
     {
       "id": "fashion",
       "brand": "",
-      "title": "",
-      "category": "Fashion brand website purchases",
+      "title": "Fashion brand website purchases",
+      "category": "paid acquisition",
       "summary": "Conversion campaigns with a website purchases objective.",
       "role": "Media Buyer + EasyOrders setup",
       "description": "Campaign setup, audience targeting, performance analysis and optimization.",
@@ -61,13 +61,15 @@ window.PORTFOLIO_DATA = {
       "links": [],
       "tags": [],
       "mediaFit": "contain",
-      "mediaMode": "grid"
+      "mediaMode": "cards",
+      "cardStyle": "glass",
+      "tileRatio": "4/5"
     },
     {
       "id": "mojo",
       "brand": "Mojo",
-      "title": "",
-      "category": "Mojo, clothing brand website",
+      "title": "Mojo, clothing brand website",
+      "category": "conversion foundation",
       "summary": "Built the online store for a clothing brand.",
       "role": "E-commerce setup",
       "description": "Store design and product pages, categories and checkout flow, ready for ads and conversion tracking.",
@@ -80,13 +82,16 @@ window.PORTFOLIO_DATA = {
       "links": [],
       "tags": [],
       "outcome": "Website link ↗",
-      "mediaMode": "cards"
+      "mediaMode": "cards",
+      "cardStyle": "glass",
+      "tileRatio": "4/5",
+      "mediaFit": "contain"
     },
     {
       "id": "alrkeba",
       "brand": "Alrkeba Trading Co.",
-      "title": "",
-      "category": "Alrkeba Trading Co.",
+      "title": "Alrkeba Trading Co.",
+      "category": "organic + brand system",
       "summary": "Social media marketing for a trading company targeting Egyptian and Gulf markets.",
       "role": "Social Media Specialist",
       "description": "- Managed social media content across Facebook, Instagram, TikTok, and LinkedIn, targeting Arab markets.\n- Promoted alaoal.com, the company’s import and export platform, through content marketing and SEO.\n- Collaborated with developers to improve platform user experience and supported digital advertising efforts.",
@@ -100,13 +105,17 @@ window.PORTFOLIO_DATA = {
       "brandPage": true,
       "links": [],
       "tags": [],
-      "outcome": ""
+      "outcome": "",
+      "mediaMode": "cards",
+      "cardStyle": "glass",
+      "tileRatio": "4/5",
+      "mediaFit": "contain"
     },
     {
       "id": "sonata",
       "brand": "Sonata EG",
-      "title": "",
-      "category": "Sonata EG, startup fashion brand",
+      "title": "Sonata EG, startup fashion brand",
+      "category": "launch preparation",
       "summary": "Contributed to the launch preparation.",
       "role": "Media buying + e-commerce setup",
       "description": "Market research, competitor analysis, content planning, ad creatives and Meta Ads campaign testing.",
@@ -121,7 +130,11 @@ window.PORTFOLIO_DATA = {
       ],
       "brandPage": true,
       "links": [],
-      "tags": []
+      "tags": [],
+      "mediaMode": "cards",
+      "cardStyle": "glass",
+      "tileRatio": "4/5",
+      "mediaFit": "contain"
     }
   ]
 };
