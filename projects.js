@@ -61,6 +61,9 @@ html,body{max-width:100%;overflow-x:clip}
 .case-media.m-grid:not(.single) img:hover{transform:scale(1.03)}
 @media(max-width:600px){.case-media.m-grid:not(.single){grid-template-columns:repeat(2,1fr);padding:10px;gap:8px}}
 @media(max-width:800px){.case.rev .case-copy{order:0}}
+.social-row{display:flex;flex-wrap:wrap;gap:8px;margin-top:20px}.social-row a{display:inline-flex;align-items:center;padding:9px 16px;border-radius:99px;font:600 14px 'Instrument Sans',system-ui,sans-serif;text-decoration:none;transition:transform .25s,background .25s,color .25s,border-color .25s}
+.contact-box .social-row a{color:#fff;border:1px solid rgba(255,255,255,.55)}.contact-box .social-row a:hover{background:#fff;color:var(--lime,#2D5BFF);transform:translateY(-3px)}
+.footer .social-row{margin:0}.footer .social-row a{color:var(--muted,#56607A);border:1px solid var(--line,#D8DEEA);padding:6px 12px;font-size:13px}.footer .social-row a:hover{color:var(--lime,#2D5BFF);border-color:var(--lime,#2D5BFF);transform:translateY(-2px)}
 .case[hidden]{display:none!important}.case.is-hidden{opacity:.4;outline:2px dashed #c8ff54}
 .case-media.m-cards{grid-template-columns:var(--tpl,repeat(auto-fit,minmax(170px,1fr)));gap:var(--gap,14px)}
 .case-media.m-grid:not(.single){grid-template-columns:var(--tpl,repeat(auto-fit,minmax(150px,1fr)));gap:var(--gap,10px)}
@@ -86,6 +89,7 @@ html:not(.edit-on) .case-media img.zoomable{cursor:zoom-in}
 #projModal label{display:block;margin:9px 0;font-weight:700;font-size:12px}#projModal input:not([type=checkbox]),#projModal textarea{display:block;width:100%;margin-top:4px;padding:8px;border:1px solid #bbb;border-radius:6px;background:#fff;color:#10130b;font:13px Manrope,sans-serif}
 #projModal .pm-grid{display:grid;grid-template-columns:1fr 1fr;gap:0 14px}#projModal .pm-chk{display:flex;gap:6px;align-items:center;font-weight:600}
 #projModal h4{margin:18px 0 6px;font-size:13px;border-top:1px solid #ddd;padding-top:12px}
+#projModal [hidden]{display:none!important}
 #projModal .pm-row{display:grid;grid-template-columns:1fr 1.4fr auto;gap:6px;margin:5px 0;align-items:center}#projModal .pm-row input{margin:0!important}
 #projModal .pm-media{display:grid;grid-template-columns:64px 1fr auto;gap:8px;align-items:center;margin:6px 0;border:1px solid #ddd;border-radius:8px;padding:6px;background:#fff}#projModal .pm-media img{width:64px;height:46px;object-fit:cover;border-radius:5px}#projModal .pm-media div{display:flex;gap:4px}
 #projModal .pm-foot{display:flex;gap:8px;align-items:center;padding:10px 16px;border-top:1px solid #ccc;flex-wrap:wrap}#projModal .pm-foot small{color:#555;flex:1;min-width:220px}
@@ -150,10 +154,22 @@ html:not(.edit-on) .case-media img.zoomable{cursor:zoom-in}
   }
 
   renderWork();
+  const fixUrl = h => { h = String(h || '').trim(); return /^(https?:|mailto:|tel:|\/|#)/i.test(h) ? h : 'https://' + h; };
+  const hostOf = h => { try { return new URL(fixUrl(h)).hostname.replace(/^www\./, ''); } catch (e) { return 'Link'; } };
+  function renderSocial() {
+    document.querySelectorAll('[data-social]').forEach(n => n.remove());
+    const items = ((data.settings && data.settings.social) || []).filter(s => s && s.href && s.href.trim() && s.href.trim() !== 'https://');
+    if (!items.length) return;
+    const html = items.map(s => `<a href="${esc(fixUrl(s.href))}" target="_blank" rel="noreferrer">${esc(s.label || hostOf(s.href))}</a>`).join('');
+    const mk = () => { const d = document.createElement('div'); d.className = 'social-row'; d.setAttribute('data-social', ''); d.setAttribute('contenteditable', 'false'); d.innerHTML = html; return d; };
+    const box = document.querySelector('#contact .contact-box > div:last-child'); if (box) box.appendChild(mk());
+    const f = document.querySelector('footer .footer'); if (f) f.appendChild(mk());
+  }
+  renderSocial();
   if (!editing) return;
 
   /* ================= EDIT MODE: Projects manager ================= */
-  let cur = 0, t = null;
+  let cur = 0, t = null, soc = false;
   const saveDraft = () => { try { localStorage.setItem('portfolio-plus-data', JSON.stringify(data)); window.__projChanged && window.__projChanged(); } catch (e) { alert('Browser storage is full (too many large images). Export site-data.js now.'); } };
   const sizeKB = () => Math.round(JSON.stringify(data).length / 1024);
   function commit(structural) { if (isFrozen() && !askedFrozen) { askedFrozen = true; if (confirm('The Work section was edited manually in Studio, so it ignores this manager.\n\nRebuild it from the projects list now? (manual changes to Work will be replaced)')) unfreezeWork(); } clearTimeout(t); t = setTimeout(() => { renderWork(); saveDraft(); $('#pmStatus').textContent = 'Draft saved · data size ≈ ' + sizeKB() + ' KB'; }, 150); if (structural) { list(); form(); } else list(); }
@@ -161,7 +177,7 @@ html:not(.edit-on) .case-media img.zoomable{cursor:zoom-in}
   const uid = base => { let id = slug(base), n = 2; while (data.projects.some(p => p.id === id)) id = slug(base) + '-' + n++; return id; };
 
   const mgr = document.createElement('div'); mgr.id = 'projModal'; mgr.className = 'editor-ui';
-  mgr.innerHTML = `<div class="pm-box"><div class="pm-head"><b>Projects manager</b><span id="pmStatus"></span><button id="pmClose" type="button" class="d">Close ×</button></div>
+  mgr.innerHTML = `<div class="pm-box"><div class="pm-head"><b>Projects manager</b><span id="pmStatus"></span><button id="pmSoc" type="button">🌐 Social links</button><button id="pmClose" type="button" class="d">Close ×</button></div>
 <div class="pm-body"><aside><div id="pmFrozen" style="display:none;margin-bottom:10px;padding:9px;border-radius:8px;background:#fff3cd;border:1px solid #e0b100;font-size:12px;line-height:1.45">⚠ The <b>Work</b> section was edited by hand in Studio, so it is frozen and <b>ignores this manager</b>. <button id="pmUnfreeze" type="button" class="p" style="margin-top:6px">Unfreeze &amp; rebuild from projects</button></div><div class="pm-actions"><button id="pmNew" class="p" type="button">+ New project</button><button id="pmDup" type="button">Duplicate</button><button id="pmUp" type="button">↑</button><button id="pmDown" type="button">↓</button><button id="pmDel" class="d" type="button">Delete</button></div><div id="pmList"></div><label class="pm-chk" style="margin-top:14px"><input type="checkbox" id="pmFilter"> Show category filter on the site</label></aside><section id="pmForm"></section></div>
 <div class="pm-foot"><button id="pmExport" class="p" type="button">⬇ Export site-data.js</button><button id="pmImport" type="button">Import</button><button id="pmReset" type="button">Reset draft</button><input type="file" id="pmImportFile" accept=".js,.json" hidden><small>Changes show live behind this window. Export, then upload the new <b>site-data.js</b> to GitHub (next to index.html).</small></div></div>`;
   document.body.appendChild(mgr);
@@ -172,7 +188,16 @@ html:not(.edit-on) .case-media img.zoomable{cursor:zoom-in}
     $('#pmFilter', mgr).checked = !!data.settings.workFilter;
   }
   const fld = (p, k, label, ta) => ta ? `<label>${label}<textarea data-k="${k}" rows="3">${esc(p[k] || '')}</textarea></label>` : `<label>${label}<input data-k="${k}" value="${esc(p[k] || '')}"></label>`;
+  const sc = () => (data.settings.social = data.settings.social || []);
+  const SOC_PRESETS = [['Facebook', 'Facebook'], ['TikTok', 'TikTok'], ['LinkedIn', 'LinkedIn'], ['Instagram', 'Instagram'], ['YouTube', 'YouTube'], ['X (Twitter)', 'X'], ['Behance', 'Behance'], ['Website', 'Website']];
+  function socForm() {
+    return `<h3 style="margin:0 0 6px">🌐 Social media and websites</h3><p style="color:#555;margin:0 0 10px">These links show in the Contact section and the footer. Add as many as you like, then reorder or delete them.</p>
+${sc().map((s, i) => `<div class="pm-row" data-si="${i}" style="grid-template-columns:1fr 1.6fr auto auto auto"><input data-f="label" placeholder="Name (Facebook)" value="${esc(s.label)}"><input data-f="href" placeholder="https://" value="${esc(s.href)}"><button type="button" data-sa="up">↑</button><button type="button" data-sa="down">↓</button><button type="button" data-sa="del" class="d">×</button></div>`).join('') || '<p style="color:#555">No links yet. Add one below.</p>'}
+<div style="display:flex;gap:5px;flex-wrap:wrap;margin-top:10px">${SOC_PRESETS.map(([n, l]) => `<button type="button" data-sa="add" data-l="${l}">+ ${n}</button>`).join('')}<button type="button" data-sa="add" data-l="">+ Any link</button></div>`;
+  }
+  function socChanged(structural) { renderSocial(); saveDraft(); $('#pmStatus').textContent = 'Social links saved in this browser'; if (structural) form(); }
   function form() {
+    if (soc) { F.innerHTML = socForm(); return; }
     const p = data.projects[cur];
     if (!p) { F.innerHTML = '<p>No projects. Click <b>+ New project</b>.</p>'; return; }
     F.innerHTML = `<div class="pm-grid">${fld(p, 'title', 'Project title')}${fld(p, 'brand', 'Brand / client')}${fld(p, 'category', 'Category label (e.g. paid acquisition)')}<label>Tags (comma separated)<input data-k="tags" value="${esc(p.tags.join(', '))}"></label></div>
@@ -192,6 +217,7 @@ ${fld(p, 'description', 'Work delivered', 1)}${fld(p, 'outcome', 'Outcome (optio
   }
 
   F.addEventListener('input', e => {
+    if (soc) { const r = e.target.closest('[data-si]'); if (r && e.target.dataset.f) { sc()[+r.dataset.si][e.target.dataset.f] = e.target.value; socChanged(false); } return; }
     const p = data.projects[cur]; if (!p) return; const el = e.target;
     if (el.dataset.k) { const k = el.dataset.k; p[k] = k === 'tags' ? el.value.split(',').map(s => s.trim()).filter(Boolean) : el.value; commit(false); return; }
     if (el.dataset.b) { p[el.dataset.b] = el.checked; commit(false); return; }
@@ -200,6 +226,9 @@ ${fld(p, 'description', 'Work delivered', 1)}${fld(p, 'outcome', 'Outcome (optio
     commit(false);
   });
   F.addEventListener('click', async e => {
+    if (soc) { const b = e.target.closest('button[data-sa]'); if (!b) return; const r = b.closest('[data-si]'), i = r ? +r.dataset.si : -1, a = b.dataset.sa, s = sc();
+      if (a === 'add') s.push({ label: b.dataset.l, href: 'https://' }); else if (a === 'del') s.splice(i, 1); else if (a === 'up' && i > 0) [s[i - 1], s[i]] = [s[i], s[i - 1]]; else if (a === 'down' && i < s.length - 1) [s[i + 1], s[i]] = [s[i], s[i + 1]];
+      socChanged(true); return; }
     const b = e.target.closest('button[data-act]'); if (!b) return; const p = data.projects[cur]; if (!p) return; const act = b.dataset.act, row = b.closest('[data-t]'), i = row ? +row.dataset.i : -1, ty = row && row.dataset.t;
     const arr = ty === 'm' ? p.metrics : ty === 'l' ? p.links : p.media;
     if (act === 'addm') p.metrics.push({ value: '', label: '' });
@@ -229,18 +258,19 @@ ${fld(p, 'description', 'Work delivered', 1)}${fld(p, 'outcome', 'Outcome (optio
   }
 
   function moveProj(i, j) { const n = data.projects.length; if (i === j || i < 0 || j < 0 || i >= n || j >= n) return; const [x] = data.projects.splice(i, 1); data.projects.splice(j, 0, x); cur = j; commit(true); }
-  L.onclick = e => { const it = e.target.closest('.pm-item'); if (!it) return; const mv = e.target.closest('[data-mv]'); if (mv) { e.stopPropagation(); moveProj(+it.dataset.i, +it.dataset.i + +mv.dataset.mv); return; } cur = +it.dataset.i; list(); form(); };
+  L.onclick = e => { const it = e.target.closest('.pm-item'); if (!it) return; if (soc) { soc = false; const pb = $('#pmSoc', mgr); if (pb) pb.classList.remove('p'); } const mv = e.target.closest('[data-mv]'); if (mv) { e.stopPropagation(); moveProj(+it.dataset.i, +it.dataset.i + +mv.dataset.mv); return; } cur = +it.dataset.i; list(); form(); };
   let dragI = null;
   L.addEventListener('dragstart', e => { const it = e.target.closest('.pm-item'); if (!it) return; dragI = +it.dataset.i; try { e.dataTransfer.setData('text/plain', String(dragI)); e.dataTransfer.effectAllowed = 'move'; } catch (_) { } });
   L.addEventListener('dragover', e => { if (dragI !== null) e.preventDefault(); });
   L.addEventListener('drop', e => { const it = e.target.closest('.pm-item'); if (dragI === null || !it) return; e.preventDefault(); const to = +it.dataset.i, from = dragI; dragI = null; moveProj(from, to); });
   L.addEventListener('dragend', () => { dragI = null; });
-  $('#pmNew', mgr).onclick = () => { data.projects.push(norm({ id: uid('new-project'), brand: '', title: 'New project', category: 'new case study', summary: 'One-sentence context.', role: '', description: '', metrics: [], media: [] })); cur = data.projects.length - 1; commit(true); };
+  $('#pmNew', mgr).onclick = () => { soc = false; $('#pmSoc', mgr).classList.remove('p'); data.projects.push(norm({ id: uid('new-project'), brand: '', title: 'New project', category: 'new case study', summary: 'One-sentence context.', role: '', description: '', metrics: [], media: [] })); cur = data.projects.length - 1; commit(true); };
   $('#pmDup', mgr).onclick = () => { const p = data.projects[cur]; if (!p) return; const c = JSON.parse(JSON.stringify(p)); c.id = uid(p.id); c.title = 'Copy — ' + p.title; data.projects.splice(cur + 1, 0, c); cur++; commit(true); };
   $('#pmDel', mgr).onclick = () => { const p = data.projects[cur]; if (!p || !confirm('Delete "' + p.title + '"?')) return; data.projects.splice(cur, 1); cur = Math.max(0, cur - 1); commit(true); };
   $('#pmUp', mgr).onclick = () => { if (cur > 0) { [data.projects[cur - 1], data.projects[cur]] = [data.projects[cur], data.projects[cur - 1]]; cur--; commit(true); } };
   $('#pmDown', mgr).onclick = () => { if (cur < data.projects.length - 1) { [data.projects[cur + 1], data.projects[cur]] = [data.projects[cur], data.projects[cur + 1]]; cur++; commit(true); } };
   $('#pmFilter', mgr).onchange = e => { data.settings.workFilter = e.target.checked; commit(false); };
+  $('#pmSoc', mgr).onclick = () => { soc = !soc; $('#pmSoc', mgr).classList.toggle('p', soc); form(); };
   $('#pmClose', mgr).onclick = () => { mgr.style.display = 'none'; };
   $('#pmExport', mgr).onclick = () => {
     const js = 'window.PORTFOLIO_DATA = ' + JSON.stringify(data, null, 2) + ';\n';
@@ -256,6 +286,7 @@ ${fld(p, 'description', 'Work delivered', 1)}${fld(p, 'outcome', 'Outcome (optio
   $('#pmReset', mgr).onclick = () => { if (confirm('Discard the local draft and reload from site-data.js?')) { try { localStorage.removeItem('portfolio-plus-data'); } catch (e) { } location.reload(); } };
 
   window.__projOpen = openMgr;
+  window.__socOpen = () => { soc = true; $('#pmSoc', mgr).classList.add('p'); openMgr(false); };
   window.__projOpenAt = i => { cur = Math.max(0, Math.min(i, data.projects.length - 1)); openMgr(); };
   window.__projSet = (i, o) => { const q = data.projects[i]; if (!q) return; Object.assign(q, o); commit(true); };
   window.__projDataJs = () => 'window.PORTFOLIO_DATA = ' + JSON.stringify(data, null, 2) + ';\n';

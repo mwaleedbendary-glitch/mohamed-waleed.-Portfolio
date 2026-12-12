@@ -106,7 +106,7 @@ html.studio-on .mq-track{animation-play-state:paused}
 <div id="sBar"><span class="logo">MW<i>.</i> Studio <small style="opacity:.6;font-size:10px">v17</small></span>
 <button id="sUndo" title="Undo (Ctrl+Z)">↶ Undo</button><button id="sRedo" title="Redo (Ctrl+Y)">↷ Redo</button><span class="vr"></span>
 <button id="sAdd">＋ Add</button><button id="sLay">☰ Layers</button><span class="vr"></span>
-<button id="sPrev">👁 Preview</button><button id="sProj">📁 Projects</button><button id="sPage">⚙ Page</button><span class="vr"></span><button id="dvD" class="on" title="Desktop">🖥</button><button id="dvT" title="Tablet (768px)">📟</button><button id="dvM" title="Mobile (390px)">📱</button>
+<button id="sPrev">👁 Preview</button><button id="sProj">📁 Projects</button><button id="sSoc">🌐 Social</button><button id="sPage">⚙ Page</button><span class="vr"></span><button id="dvD" class="on" title="Desktop">🖥</button><button id="dvT" title="Tablet (768px)">📟</button><button id="dvM" title="Mobile (390px)">📱</button>
 <span class="sp"></span><span id="sStatus">Click anything to edit it</span>
 <button id="sInsp_t" title="Show / hide inspector">▣</button><button id="sPw" title="Set or change the editor password">🔒 Password</button><button id="sView" title="Open the real website (without edit mode) in a new tab">🌐 View site</button><button id="sPub" class="primary" title="Publish straight to GitHub">🚀 Publish</button><button id="sSave">⬇ Save HTML</button><button id="sExit" class="danger">Exit</button></div>
 <div id="sLeft" class="sp-panel"><div class="tabs"><button data-tab="add" class="on">Add</button><button data-tab="layers">Layers</button></div><div id="sAddPane" class="pg"></div><div id="sLayPane" class="pg" style="display:none"></div></div>
@@ -798,6 +798,7 @@ html.studio-on .mq-track{animation-play-state:paused}
     q('#sInsp_t').onclick = () => { const r = q('#sRight'); const open = r.style.display !== 'none'; r.style.display = open ? 'none' : 'block'; L.right = open ? 0 : 300; setLayout(); };
     q('#dvD').onclick = () => setDevice('d'); q('#dvT').onclick = () => setDevice('t'); q('#dvM').onclick = () => setDevice('m');
     q('#sUndo').onclick = undo; q('#sRedo').onclick = redo;
+    q('#sSoc').onclick = () => window.__socOpen ? window.__socOpen() : toast('Manager not loaded (projects.js)');
     q('#sProj').onclick = () => window.__projOpen ? window.__projOpen(false) : toast('Projects manager not loaded (projects.js)');
     setTimeout(() => toast('EDIT MODE — your address bar contains “' + (location.search + location.hash) + '”. The real site opens WITHOUT this. Press 🌐 View site.', 9000), 1200);
     q('#sPw').onclick = async () => {
@@ -815,7 +816,7 @@ html.studio-on .mq-track{animation-play-state:paused}
     const dirtyRegion = id => { const n = $('#' + id); return !!n && n.innerHTML !== bases[id]; };
     function cleanDoc() {
       const c = html.cloneNode(true);
-      c.querySelectorAll('[data-studio],.editor-ui,#projModal,#plus-css,#proj-css,script[src^="studio.js"]').forEach(n => n.remove());
+      c.querySelectorAll('[data-studio],.editor-ui,#projModal,#plus-css,#proj-css,script[src^="studio.js"],[data-social]').forEach(n => n.remove());
       c.querySelectorAll('[contenteditable]').forEach(n => n.removeAttribute('contenteditable'));
       c.classList.remove('studio-on', 'js-anim', 'dev-t', 'dev-m'); if (!c.getAttribute('class')) c.removeAttribute('class');
       ['contact'].forEach(id => { const n = c.querySelector('#' + id); if (n && (n.hasAttribute('data-frozen') || dirtyRegion(id))) n.setAttribute('data-frozen', '1'); });
